@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>私语 · 一对一私密字卡</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f8f9;
+  --app:#ffffff;
+  --panel:#ffffff;
+  --elev:#f2f4f5;
+  --line:rgba(0,0,0,.09);
+  --txt:#1c242c;
+  --dim:#7d8b98;
+  --accent:#3f8f3a;
+  --accent-soft:rgba(106,186,90,.14);
+  --danger:#c94242;
+  --self:#6ABA5A;
+  --other:#FFFFFF;
+  --radius:18px;
+  --msg-weight:450;
+}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--txt);
+  background:
+    radial-gradient(900px 600px at 15% 0%, #eef5ec 0%, transparent 55%),
+    radial-gradient(800px 600px at 100% 100%, #eef2f5 0%, transparent 55%),
+    var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  padding:10px;overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit}
+
+/* ---------- 主体 ---------- */
+.app{
+  width:100%;max-width:520px;height:96vh;max-height:900px;
+  display:flex;flex-direction:column;
+  background:var(--app);
+  border:1px solid var(--line);
+  border-radius:26px;overflow:hidden;position:relative;
+  box-shadow:0 30px 70px -34px rgba(20,32,44,.38), 0 0 0 1px rgba(255,255,255,.6) inset;
+  background-size:cover;background-position:center;
+}
+
+/* ---------- 顶栏 ---------- */
+.top{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 14px;flex-shrink:0;
+  background:rgba(255,255,255,.94);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+}
+.peer{display:flex;align-items:center;gap:11px;min-width:0}
+.avatar{
+  width:44px;height:44px;flex-shrink:0;
+  border-radius:15px;border:none;
+  background:linear-gradient(135deg,#6ABA5A,#4a9a42);
+  color:#fff;font-size:20px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:.2s;box-shadow:0 4px 12px -4px rgba(74,154,66,.5);
+}
+.avatar:hover{transform:translateY(-1px);box-shadow:0 8px 18px -6px rgba(74,154,66,.55)}
+.peer-meta{min-width:0}
+.peer-name{display:flex;align-items:center;gap:7px}
+.peer-name span{font-size:15px;font-weight:600;letter-spacing:.3px}
+.peer-status{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--dim);margin-top:3px}
+.dot{width:6px;height:6px;border-radius:50%;background:#6ABA5A;box-shadow:0 0 0 3px rgba(106,186,90,.18)}
+.mini{
+  background:#f2f4f5;border:1px solid var(--line);
+  color:var(--dim);font-size:10px;padding:2px 8px;border-radius:20px;cursor:pointer;transition:.18s;
+}
+.mini:hover{color:var(--accent);border-color:rgba(106,186,90,.4)}
+.icon-btn{
+  width:40px;height:40px;flex-shrink:0;
+  border-radius:14px;border:1px solid var(--line);
+  background:#fff;color:var(--txt);
+  font-size:16px;cursor:pointer;transition:.18s;
+  display:flex;align-items:center;justify-content:center;
+}
+.icon-btn:hover{background:rgba(106,186,90,.12);border-color:rgba(106,186,90,.4);color:var(--accent)}
+
+/* ---------- 消息流 ---------- */
+.stream{
+  flex:1;overflow-y:auto;padding:18px 14px;
+  display:flex;flex-direction:column;gap:11px;
+  scroll-behavior:smooth;
+}
+.stream::-webkit-scrollbar{width:6px}
+.stream::-webkit-scrollbar-thumb{background:rgba(0,0,0,.14);border-radius:3px}
+.hint{color:var(--dim);font-size:12.5px;text-align:center;padding:18px 10px;line-height:1.7}
+
+.msg{display:flex;flex-direction:column;max-width:82%;animation:pop .22s ease both}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.msg.me{align-self:flex-end;align-items:flex-end}
+.msg.them{align-self:flex-start;align-items:flex-start}
+.bubble{
+  padding:9px 14px;border-radius:var(--radius);
+  font-size:14px;line-height:1.55;font-weight:var(--msg-weight);
+  word-break:break-word;cursor:pointer;position:relative;
+}
+.msg.me .bubble{
+  background:var(--self);color:#ffffff;border-bottom-right-radius:6px;
+  box-shadow:0 4px 12px -7px rgba(74,154,66,.85);
+}
+.msg.them .bubble{
+  background:var(--other);color:#232a26;border-bottom-left-radius:6px;
+  border:1px solid rgba(0,0,0,.08);
+  box-shadow:0 2px 8px -3px rgba(20,30,40,.16);
+}
+.bubble img{max-width:220px;max-height:220px;border-radius:12px;display:block}
+.quote{
+  padding:5px 9px;margin-bottom:7px;border-left:3px solid #4a9a42;
+  background:rgba(0,0,0,.07);border-radius:8px;font-size:11.5px;color:#4d5b52;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.msg.me .quote{background:rgba(255,255,255,.24);color:#f2fff0;border-left-color:#dff5d8}
+.meta{display:flex;gap:7px;align-items:center;font-size:10px;color:var(--dim);margin-top:5px;padding:0 4px}
+.rd{font-style:italic}
+.rd.read{color:#4a9a42}
+.msg.sys{align-self:center;max-width:90%}
+.msg.sys .bubble{
+  background:rgba(106,186,90,.10);border:1px dashed rgba(106,186,90,.32);
+  color:#4a6b48;font-style:italic;font-size:12px;text-align:center;
+  box-shadow:none;border-radius:12px;
+}
+
+/* ---------- 正在输入 ---------- */
+.typing-msg{align-self:flex-start}
+.typing-bubble{
+  display:inline-flex;gap:5px;align-items:center;
+  padding:14px 18px;cursor:default;
+}
+.tdot{
+  width:7px;height:7px;border-radius:50%;
+  background:#9aa8a2;
+  animation:tbounce 1.25s infinite ease-in-out;
+}
+.tdot:nth-child(2){animation-delay:.18s}
+.tdot:nth-child(3){animation-delay:.36s}
+@keyframes tbounce{
+  0%,60%,100%{transform:translateY(0);opacity:.4}
+  30%{transform:translateY(-5px);opacity:1}
+}
+
+/* ---------- 输入区 ---------- */
+.composer-wrap{flex-shrink:0;background:rgba(255,255,255,.96);backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+.quote-bar{
+  display:none;align-items:center;gap:8px;
+  margin:10px 12px 0;padding:8px 12px;
+  background:rgba(106,186,90,.09);border-left:3px solid #6ABA5A;
+  border-radius:10px;font-size:12px;color:#5c6b60;
+}
+.quote-bar.on{display:flex}
+.qb-txt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quote-bar button{background:none;border:none;color:var(--dim);cursor:pointer;font-size:14px}
+.composer{display:flex;gap:8px;align-items:center;padding:11px 12px 14px}
+#input{
+  flex:1;min-width:0;
+  background:#f2f4f5;border:1px solid var(--line);
+  border-radius:16px;padding:11px 15px;
+  font-size:14px;color:var(--txt);font-family:inherit;outline:none;transition:.2s;
+}
+#input:focus{border-color:rgba(106,186,90,.55);background:#fff;box-shadow:0 0 0 3px rgba(106,186,90,.12)}
+#input::placeholder{color:#9aa7b2}
+.send-btn{
+  background:linear-gradient(135deg,#6ABA5A,#4a9a42);
+  border:none;color:#fff;font-weight:700;font-size:13.5px;
+  padding:11px 20px;border-radius:16px;cursor:pointer;transition:.2s;
+  box-shadow:0 8px 20px -10px rgba(74,154,66,.9);flex-shrink:0;
+}
+.send-btn:hover{transform:translateY(-1px);box-shadow:0 12px 24px -10px rgba(74,154,66,.95)}
+.send-btn:active{transform:scale(.97)}
+
+/* ---------- 图库浮层 ---------- */
+.gallery{
+  position:absolute;left:12px;right:12px;bottom:88px;z-index:60;
+  background:#ffffff;backdrop-filter:blur(20px);
+  border:1px solid var(--line);border-radius:22px;padding:14px;
+  display:none;flex-direction:column;gap:10px;max-height:52vh;
+  box-shadow:0 24px 50px -20px rgba(20,32,44,.32);
+}
+.gallery.on{display:flex}
+.row-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid-imgs{display:flex;flex-wrap:wrap;gap:8px;overflow-y:auto;max-height:36vh}
+.grid-imgs img{width:64px;height:64px;object-fit:cover;border-radius:12px;cursor:pointer;border:1px solid var(--line);transition:.15s}
+.grid-imgs img:hover{transform:scale(1.05);border-color:rgba(106,186,90,.55)}
+.thumb{position:relative}
+.thumb-del{
+  position:absolute;top:-5px;right:-5px;width:19px;height:19px;
+  border-radius:50%;background:#fff;border:1px solid var(--line);
+  color:var(--dim);font-size:11px;cursor:pointer;line-height:1;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 6px rgba(0,0,0,.12);
+}
+.thumb-del:hover{color:var(--danger)}
+
+/* ---------- 弹层 ---------- */
+.modal{
+  position:fixed;inset:0;z-index:1000;padding:16px;
+  background:rgba(20,30,40,.45);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;visibility:hidden;transition:.2s;
+}
+.modal.on{opacity:1;visibility:visible}
+.sheet{
+  width:100%;max-width:460px;max-height:84vh;
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:24px;display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 40px 80px -30px rgba(20,32,44,.45);
+}
+.sheet-head{
+  display:flex;align-items:center;gap:10px;
+  padding:14px 18px;border-bottom:1px solid var(--line);flex-shrink:0;
+}
+.sheet-title{flex:1;font-size:14.5px;font-weight:600;text-align:center;letter-spacing:.4px}
+.sheet-head .btn.ghost{flex-shrink:0}
+#backBtn{visibility:hidden}
+.sheet-body{flex:1;overflow-y:auto;padding:16px}
+.sheet-body::-webkit-scrollbar{width:6px}
+.sheet-body::-webkit-scrollbar-thumb{background:rgba(0,0,0,.14);border-radius:3px}
+
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.menu-item{
+  background:var(--elev);border:1px solid var(--line);border-radius:20px;
+  padding:22px 12px;display:flex;flex-direction:column;align-items:center;gap:9px;
+  cursor:pointer;transition:.18s;color:var(--txt);
+}
+.menu-item:hover{background:#e9eef0;transform:translateY(-2px);border-color:rgba(106,186,90,.35)}
+.menu-item .ico{font-size:25px}
+.menu-item .lbl{font-size:13px}
+
+.page{display:none;flex-direction:column;gap:14px}
+.page.on{display:flex}
+.field{display:flex;flex-direction:column;gap:7px}
+.field > label{font-size:12px;color:var(--dim);letter-spacing:.3px}
+.field.switch{flex-direction:row;align-items:center;justify-content:space-between;
+  background:var(--elev);border:1px solid var(--line);border-radius:14px;padding:11px 14px}
+.field.switch > label{font-size:13px;color:var(--txt)}
+
+input[type=text],input[type=number],select,textarea{
+  background:#f4f6f7;border:1px solid var(--line);border-radius:12px;
+  padding:10px 13px;color:var(--txt);font-size:13px;font-family:inherit;
+  outline:none;width:100%;transition:.2s;
+}
+input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{
+  border-color:rgba(106,186,90,.55);background:#fff;
+}
+textarea{resize:vertical;line-height:1.6;min-height:70px}
+select{appearance:none;background-image:none;cursor:pointer}
+option{background:#ffffff;color:var(--txt)}
+input[type=checkbox]{width:18px;height:18px;accent-color:#6ABA5A;cursor:pointer;flex-shrink:0}
+input[type=range]{width:100%;accent-color:#6ABA5A}
+
+.btn{
+  background:rgba(106,186,90,.13);border:1px solid rgba(106,186,90,.4);
+  color:#3a7d34;border-radius:12px;padding:9px 15px;
+  font-size:12.5px;cursor:pointer;transition:.18s;white-space:nowrap;
+}
+.btn:hover{background:rgba(106,186,90,.22)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:#f2f4f5;border-color:var(--line);color:#6d7b88}
+.btn.ghost:hover{color:var(--txt);background:#e9eef0}
+.btn.danger{background:rgba(201,66,66,.08);border-color:rgba(201,66,66,.28);color:#b93c3c}
+.btn.danger:hover{background:rgba(201,66,66,.15)}
+.btn.sm{padding:5px 10px;font-size:11px;border-radius:10px}
+
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{
+  background:#f2f4f5;border:1px solid var(--line);
+  color:var(--dim);border-radius:20px;padding:6px 12px;font-size:12px;cursor:pointer;transition:.15s;
+}
+.chip b{opacity:.6;font-weight:500;margin-left:4px;font-size:10.5px}
+.chip.on{background:rgba(106,186,90,.18);border-color:rgba(106,186,90,.5);color:#357a2f}
+
+.list{display:flex;flex-direction:column;gap:7px}
+.row{
+  display:flex;align-items:center;gap:9px;
+  background:var(--elev);border:1px solid var(--line);
+  border-radius:13px;padding:10px 13px;font-size:13px;
+}
+.row .txt{flex:1;min-width:0;word-break:break-word}
+.row .dim{font-size:11px;color:var(--dim);flex-shrink:0}
+.row[data-read]{cursor:pointer;transition:.15s}
+.row[data-read]:hover{border-color:rgba(106,186,90,.4);background:#e9eef0}
+
+/* ---------- 右键菜单 ---------- */
+.ctx{
+  position:fixed;z-index:900;min-width:126px;padding:6px;
+  background:#ffffff;backdrop-filter:blur(14px);
+  border:1px solid var(--line);border-radius:15px;
+  display:none;flex-direction:column;gap:2px;
+  box-shadow:0 20px 44px -18px rgba(20,32,44,.3);
+}
+.ctx.on{display:flex}
+.ctx button{
+  background:none;border:none;color:var(--txt);text-align:left;
+  padding:9px 13px;border-radius:10px;font-size:13px;cursor:pointer;
+}
+.ctx button:hover{background:#f2f4f5}
+.ctx button[data-act=delete]{color:#b93c3c}
+
+/* ---------- 日历 ---------- */
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cal-head div{font-size:13.5px;font-weight:600}
+.cal-week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.cal-w{font-size:11px;color:var(--dim);padding:4px 0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal-d{
+  aspect-ratio:1;border-radius:11px;border:1px solid var(--line);
+  background:var(--elev);color:var(--txt);font-size:12.5px;cursor:pointer;
+  transition:.15s;position:relative;
+}
+.cal-d:hover{background:#e9eef0}
+.cal-d.has{border-color:rgba(106,186,90,.5);color:#357a2f;font-weight:600}
+.cal-d.has::after{
+  content:'';position:absolute;bottom:5px;left:50%;transform:translateX(-50%);
+  width:4px;height:4px;border-radius:50%;background:#6ABA5A;
+}
+.cal-d.sel{background:rgba(106,186,90,.18);border-color:#6ABA5A}
+.cal-detail{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+
+/* ---------- 动态 ---------- */
+.moment{
+  background:var(--elev);border:1px solid var(--line);
+  border-radius:18px;padding:13px;display:flex;flex-direction:column;gap:9px;
+}
+.moment-txt{font-size:13px;line-height:1.6;word-break:break-word}
+.moment-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:11px;color:var(--dim)}
+.cmt{font-size:12px;color:#4d5b62;background:rgba(0,0,0,.05);border-radius:9px;padding:6px 10px;line-height:1.5}
+
+@media (max-width:480px){
+  body{padding:0}
+  .app{height:100vh;max-height:none;border-radius:0;border:none}
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- 顶栏 -->
+  <header class="top">
+    <div class="peer">
+      <button class="avatar" id="avatarBtn">🌙</button>
+      <div class="peer-meta">
+        <div class="peer-name">
+          <span id="peerName">回声</span>
+          <button class="mini" id="nameBtn">改名</button>
+        </div>
+        <div class="peer-status"><i class="dot"></i><span id="peerStatus">字卡智语</span></div>
+      </div>
+    </div>
+    <button class="icon-btn" id="settingsBtn" title="设置">⚙</button>
+  </header>
+
+  <!-- 消息流 -->
+  <main class="stream" id="stream"></main>
+
+  <!-- 图库浮层 -->
+  <div class="gallery" id="gallery">
+    <div class="row-actions">
+      <button class="btn" id="galleryAdd">＋ 上传图片</button>
+      <button class="btn danger" id="galleryClear">清空</button>
+      <input type="file" id="galleryFile" accept="image/*" multiple hidden>
+    </div>
+    <div class="grid-imgs" id="galleryGrid"></div>
+  </div>
+
+  <!-- 输入区 -->
+  <footer class="composer-wrap">
+    <div class="quote-bar" id="quoteBar">
+      <div class="qb-txt" id="quoteText"></div>
+      <button id="quoteCancel">✕</button>
+    </div>
+    <div class="composer">
+      <button class="icon-btn" id="galleryBtn" title="图片库">🖼</button>
+      <input id="input" type="text" placeholder="说点什么……" autocomplete="off">
+      <button class="icon-btn" id="nudgeBtn" title="让对方开口">⋯</button>
+      <button class="send-btn" id="sendBtn">发送</button>
+    </div>
+  </footer>
+
+</div>
+
+<!-- 右键菜单 -->
+<div class="ctx" id="ctx">
+  <button data-act="quote">引用</button>
+  <button data-act="recall">撤回</button>
+  <button data-act="delete">删除</button>
+</div>
+
+<!-- 设置面板 -->
+<div class="modal" id="sheetModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <button class="btn ghost sm" id="backBtn">← 返回</button>
+      <div class="sheet-title" id="sheetTitle">设置</div>
+      <button class="btn ghost sm" id="closeSheet">✕</button>
+    </div>
+    <div class="sheet-body">
+
+      <!-- 主菜单 -->
+      <div class="menu-grid" id="menuGrid">
+        <button class="menu-item" data-page="cards"><span class="ico">🗂</span><span class="lbl">字卡</span></button>
+        <button class="menu-item" data-page="status"><span class="ico">💬</span><span class="lbl">状态</span></button>
+        <button class="menu-item" data-page="sticker"><span class="ico">🖼</span><span class="lbl">表情包</span></button>
+        <button class="menu-item" data-page="prefs"><span class="ico">⚙️</span><span class="lbl">偏好</span></button>
+        <button class="menu-item" data-page="letters"><span class="ico">✉️</span><span class="lbl">信件</span></button>
+        <button class="menu-item" data-page="look"><span class="ico">🎨</span><span class="lbl">外观</span></button>
+        <button class="menu-item" data-page="calendar"><span class="ico">📅</span><span class="lbl">日历</span></button>
+        <button class="menu-item" data-page="moments"><span class="ico">🌊</span><span class="lbl">动态</span></button>
+      </div>
+
+      <!-- 字卡 -->
+      <div class="page" id="page-cards">
+        <div class="field">
+          <label>批量添加字卡（每行一条）</label>
+          <textarea id="cardInput" rows="3" placeholder="你好&#10;晚安&#10;今天也想你"></textarea>
+        </div>
+        <div class="row-actions">
+          <select id="cardFolder" style="flex:1;min-width:110px"></select>
+          <button class="btn" id="addCards">添加</button>
+          <button class="btn ghost" id="newFolder">新建文件夹</button>
+          <button class="btn danger" id="delFolder">删文件夹</button>
+        </div>
+        <div class="row-actions">
+          <input type="text" id="cardSearch" placeholder="搜索字卡…" style="flex:1">
+          <button class="btn ghost" id="shuffleCards">随机排序</button>
+        </div>
+        <div class="chips" id="folderChips"></div>
+        <div class="list" id="cardList"></div>
+        <div class="row-actions">
+          <button class="btn" id="importCards">📥 导入字卡文件</button>
+          <button class="btn ghost" id="exportAll">导出全部</button>
+          <button class="btn ghost" id="exportFolder">导出当前文件夹</button>
+        </div>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+      </div>
+
+      <!-- 状态 -->
+      <div class="page" id="page-status">
+        <div class="field">
+          <label>顶部状态（每行一条，会随机轮换）</label>
+          <textarea id="topStatusInput" rows="3" placeholder="字卡智语&#10;☕ 咖啡时间"></textarea>
+        </div>
+        <div class="row-actions"><button class="btn" id="addTopStatus">添加</button></div>
+        <div class="list" id="topStatusList"></div>
+        <div class="field">
+          <label>左下角状态（以系统消息形式出现在聊天里）</label>
+          <textarea id="leftStatusInput" rows="3" placeholder="对方正在发呆…"></textarea>
+        </div>
+        <div class="row-actions"><button class="btn" id="addLeftStatus">添加</button></div>
+        <div class="list" id="leftStatusList"></div>
+      </div>
+
+      <!-- 表情包 -->
+      <div class="page" id="page-sticker">
+        <div class="row-actions">
+          <button class="btn" id="addPack">＋ 上传表情包</button>
+          <button class="btn danger" id="clearPack">清空</button>
+          <input type="file" id="packFile" accept="image/*" multiple hidden>
+        </div>
+        <div class="hint" style="padding:4px 0;text-align:left">对方回复时会从「字卡 + 表情包」里随机抽取。</div>
+        <div class="grid-imgs" id="packGrid"></div>
+      </div>
+
+      <!-- 偏好 -->
+      <div class="page" id="page-prefs">
+        <div class="field"><label>最短等待（秒）</label><input type="number" id="minDelay" min="1" max="120"></div>
+        <div class="field"><label>最长等待（秒）</label><input type="number" id="maxDelay" min="1" max="120"></div>
+        <div class="field">
+          <label>回复模式</label>
+          <select id="replyMode">
+            <option value="merge">合并成一条</option>
+            <option value="separate">分成多条发送</option>
+            <option value="random">随机</option>
+          </select>
+        </div>
+        <div class="field switch"><label>主动发消息</label><input type="checkbox" id="autoActive"></div>
+        <div id="activeWrap" style="display:none;flex-direction:column;gap:14px">
+          <div class="field"><label>主动发消息最短间隔（秒）</label><input type="number" id="activeMin" min="10" max="3600"></div>
+          <div class="field"><label>主动发消息最长间隔（秒）</label><input type="number" id="activeMax" min="10" max="3600"></div>
+        </div>
+        <div class="field switch"><label>页面隐藏时也回复</label><input type="checkbox" id="bgMsg"></div>
+        <div class="row-actions">
+          <button class="btn danger" id="clearMsgs">清除聊天记录</button>
+          <button class="btn danger" id="clearAll">清空全部数据</button>
+        </div>
+      </div>
+
+      <!-- 信件 -->
+      <div class="page" id="page-letters">
+        <div class="row-actions"><button class="btn" id="writeLetter">✍️ 写一封信</button></div>
+        <div class="field"><label>我寄出的（<span id="sentCount">0</span>）</label><div class="list" id="sentList"></div></div>
+        <div class="field"><label>收到的（<span id="recvCount">0</span>）</label><div class="list" id="recvList"></div></div>
+        <div class="hint" style="padding:0;text-align:left" id="letterLimit"></div>
+      </div>
+
+      <!-- 外观 -->
+      <div class="page" id="page-look">
+        <div class="field">
+          <label>气泡圆角 <span id="radiusVal">18px</span></label>
+          <input type="range" id="radius" min="0" max="30" value="18">
+        </div>
+        <div class="field">
+          <label>文字粗细</label>
+          <select id="weight">
+            <option value="400">正常</option>
+            <option value="450">标准</option>
+            <option value="500">中等</option>
+            <option value="600">偏粗</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>聊天背景</label>
+          <div class="row-actions">
+            <button class="btn" id="upBg">上传图片</button>
+            <button class="btn ghost" id="resetBg">恢复默认</button>
+            <input type="file" id="bgFile" accept="image/*" hidden>
+          </div>
+        </div>
+        <div class="field">
+          <label>头像（emoji 或 1-2 字符）</label>
+          <div class="row-actions">
+            <input type="text" id="avatarInput" maxlength="2" placeholder="🌙" style="flex:1">
+            <button class="btn" id="applyAvatar">应用</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 日历 -->
+      <div class="page" id="page-calendar">
+        <div class="cal-head">
+          <button class="btn ghost sm" id="calPrev">◀</button>
+          <div id="calTitle"></div>
+          <button class="btn ghost sm" id="calNext">▶</button>
+        </div>
+        <div class="cal-week" id="calWeek"></div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-detail" id="calDetail"></div>
+      </div>
+
+      <!-- 动态 -->
+      <div class="page" id="page-moments">
+        <div class="row-actions"><button class="btn" id="newMoment">✍️ 发动态</button></div>
+        <div class="list" id="momentList"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- 信件弹窗 -->
+<div class="modal" id="letterModal">
+  <div class="sheet" style="max-width:420px;max-height:72vh">
+    <div class="sheet-head">
+      <div class="sheet-title" id="letterTitle">写一封信</div>
+      <button class="btn ghost sm" id="letterClose">✕</button>
+    </div>
+    <div class="sheet-body">
+      <textarea id="letterBody" rows="8" placeholder="亲爱的……"></textarea>
+      <div id="letterReadView" style="display:none;font-size:13px;line-height:1.9;white-space:pre-wrap;word-break:break-word"></div>
+      <div class="row-actions" style="margin-top:12px" id="letterActions">
+        <button class="btn" id="letterSend">寄出</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 发动态弹窗 -->
+<div class="modal" id="momentModal">
+  <div class="sheet" style="max-width:420px">
+    <div class="sheet-head">
+      <div class="sheet-title">发一条动态</div>
+      <button class="btn ghost sm" id="momentClose">✕</button>
+    </div>
+    <div class="sheet-body">
+      <textarea id="momentText" rows="4" placeholder="此刻的想法…"></textarea>
+      <div class="row-actions" style="margin-top:11px">
+        <button class="btn ghost" id="momentPickImg">＋ 图片</button>
+        <button class="btn" id="momentPost">发布</button>
+        <input type="file" id="momentFile" accept="image/*" multiple hidden>
+      </div>
+      <div class="grid-imgs" id="momentPreview" style="margin-top:11px"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= 工具 ================= */
+const $  = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nowTime = () => new Date().toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'});
+const isImg = s => typeof s === 'string' && s.startsWith('data:image');
+
+/* ================= 数据 ================= */
+const K = {
+  msg:'ws_msg', cards:'ws_cards', meta:'ws_meta', gallery:'ws_gallery',
+  pack:'ws_pack', prefs:'ws_prefs', letters:'ws_letters', cal:'ws_cal',
+  moments:'ws_moments', status:'ws_status'
+};
+
+const state = {
+  messages: [],
+  cards: [],
+  folders: ['默认'],
+  name: '回声',
+  avatar: '🌙',
+  status: '字卡智语',
+  gallery: [],
+  pack: [],
+  prefs: {
+    minDelay:1, maxDelay:3, mode:'merge',
+    autoActive:false, activeMin:60, activeMax:180,
+    bgMsg:false, bg:'', radius:18, weight:450
+  },
+  letters: [],
+  calendar: {},
+  moments: [],
+  topStatus: ['字卡智语','🌙 发呆中','☕ 咖啡时间','🎧 听歌中','📖 看书','💤 休眠'],
+  leftStatus: ['对方正在发呆…','对方看了一眼窗外','对方伸了个懒腰','对方在想事情'],
+  typing: false
+};
+
+let curFolder = '默认';
+let ctxIndex = null;
+let pendingQuote = null;
+let pendingCount = 0;
+let activeTimer = null;
+let calY = new Date().getFullYear();
+let calM = new Date().getMonth();
+let calSel = null;
+let momentImgs = [];
+let saveWarned = false;
+
+/* ================= 存取 ================= */
+function load(){
+  const g = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } };
+
+  state.messages = g(K.msg, []);
+
+  const cards = g(K.cards, null);
+  if (cards && Array.isArray(cards.list)) {
+    state.cards = cards.list;
+    state.folders = cards.folders && cards.folders.length ? cards.folders : ['默认'];
+  } else {
+    state.cards = ['你好','在吗','晚安','我有点想你','今天过得怎么样','嗯嗯','好的','哈哈哈','……']
+      .map(t => ({ id: uid(), text: t, folder: '默认' }));
+  }
+
+  const meta = g(K.meta, null);
+  if (meta) {
+    if (meta.name) state.name = meta.name;
+    if (meta.avatar) state.avatar = meta.avatar;
+    if (meta.status) state.status = meta.status;
+  }
+
+  state.gallery = g(K.gallery, []);
+  state.pack    = g(K.pack, []);
+
+  const savedPrefs = g(K.prefs, {});
+  Object.assign(state.prefs, savedPrefs);
+  if (savedPrefs.activeMin == null && savedPrefs.activeEvery != null) {
+    const base = Math.max(10, Number(savedPrefs.activeEvery) || 60);
+    state.prefs.activeMin = base;
+    state.prefs.activeMax = Math.max(base, base * 2);
+  }
+  if (state.prefs.activeMin == null) state.prefs.activeMin = 60;
+  if (state.prefs.activeMax == null) state.prefs.activeMax = Math.max(state.prefs.activeMin, 180);
+
+  state.letters  = g(K.letters, []);
+  state.calendar = g(K.cal, {});
+  state.moments  = g(K.moments, []);
+
+  const st = g(K.status, null);
+  if (st) {
+    if (Array.isArray(st.top) && st.top.length) state.topStatus = st.top;
+    if (Array.isArray(st.left) && st.left.length) state.leftStatus = st.left;
+  }
+
+  if (!state.messages.length) {
+    state.messages.push({ id: uid(), who:'them', text:'……我在。', ts: nowTime(), read: true });
+  }
+}
+
+function save(){
+  try {
+    localStorage.setItem(K.msg, JSON.stringify(state.messages));
+    localStorage.setItem(K.cards, JSON.stringify({ list: state.cards, folders: state.folders }));
+    localStorage.setItem(K.meta, JSON.stringify({ name: state.name, avatar: state.avatar, status: state.status }));
+    localStorage.setItem(K.gallery, JSON.stringify(state.gallery));
+    localStorage.setItem(K.pack, JSON.stringify(state.pack));
+    localStorage.setItem(K.prefs, JSON.stringify(state.prefs));
+    localStorage.setItem(K.letters, JSON.stringify(state.letters));
+    localStorage.setItem(K.cal, JSON.stringify(state.calendar));
+    localStorage.setItem(K.moments, JSON.stringify(state.moments));
+    localStorage.setItem(K.status, JSON.stringify({ top: state.topStatus, left: state.leftStatus }));
+  } catch(e) {
+    if (!saveWarned) {
+      saveWarned = true;
+      alert('本地存储空间不足，建议清理部分图片或导出后清空数据。');
+    }
+  }
+}
+
+/* ================= 顶栏 ================= */
+function renderHeader(){
+  $('#peerName').textContent   = state.name;
+  $('#avatarBtn').textContent  = state.avatar;
+  $('#peerStatus').textContent = state.status;
+}
+
+/* ================= 消息渲染 ================= */
+function renderStream(){
+  const el = $('#stream');
+  if (!state.messages.length && !state.typing) {
+    el.innerHTML = '<div class="hint">✨ 发一条消息，对方会从字卡库里挑话来回应你<br>双击气泡可以引用 / 撤回 / 删除</div>';
+    return;
+  }
+  let html = state.messages.map((m, i) => {
+    if (m.sys) {
+      return `<div class="msg sys" data-i="${i}"><div class="bubble">${esc(m.text)}</div></div>`;
+    }
+    const mine = m.who === 'me';
+    let body = isImg(m.text) ? `<img src="${esc(m.text)}" alt="图片">` : esc(m.text);
+    if (m.quote) body = `<div class="quote">${esc(m.quote)}</div>${body}`;
+    const read = mine ? `<span class="rd ${m.read ? 'read' : ''}">${m.read ? '已读' : '未读'}</span>` : '';
+    return `<div class="msg ${mine ? 'me' : 'them'}" data-i="${i}">
+      <div class="bubble">${body}</div>
+      <div class="meta"><span>${m.ts}</span>${read}</div>
+    </div>`;
+  }).join('');
+
+  if (state.typing) {
+    html += `<div class="msg them typing-msg">
+      <div class="bubble typing-bubble">
+        <span class="tdot"></span><span class="tdot"></span><span class="tdot"></span>
+      </div>
+    </div>`;
+  }
+
+  el.innerHTML = html;
+  el.scrollTop = el.scrollHeight;
+}
+
+function setTyping(v){
+  if (state.typing === v) return;
+  state.typing = v;
+  renderStream();
+}
+
+function pushMsg(who, text, opts = {}){
+  const m = {
+    id: uid(), who, text, ts: nowTime(),
+    read: who === 'them',
+    sys: !!opts.sys,
+    quote: opts.quote || null
+  };
+  state.messages.push(m);
+  save();
+  renderStream();
+  if (who === 'me') {
+    setTimeout(() => {
+      if (!m.read) { m.read = true; save(); renderStream(); }
+    }, 1600 + Math.random() * 1600);
+  }
+  return m;
+}
+
+/* ================= 回复引擎 ================= */
+function pickRandom(){
+  const pool = [];
+  state.cards.forEach(c => pool.push({ t: 'text', v: c.text }));
+  state.pack.forEach(p => pool.push({ t: 'img', v: p.data }));
+  if (!pool.length) return null;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function randomDelay(){
+  const a = Math.max(1, Number(state.prefs.minDelay) || 1);
+  const b = Math.max(a, Number(state.prefs.maxDelay) || a);
+  return (a + Math.random() * (b - a)) * 1000;
+}
+
+function finishText(t){
+  if (!t) return t;
+  return /[。！？…~～.!?]$/.test(t) ? t : t + '。';
+}
+
+function doReply(){
+  let mode = state.prefs.mode;
+  if (mode === 'random') mode = Math.random() < 0.5 ? 'merge' : 'separate';
+  const n = 1 + Math.floor(Math.random() * 3);
+
+  if (mode === 'merge') {
+    const picks = [];
+    for (let i = 0; i < n; i++) { const p = pickRandom(); if (p) picks.push(p); }
+    setTyping(false);
+    if (!picks.length) { pushMsg('them', '……'); return; }
+    const img = picks.find(p => p.t === 'img');
+    if (img) { pushMsg('them', img.v); return; }
+    pushMsg('them', finishText(picks.map(p => p.v).join('，')));
+  } else {
+    let d = 0;
+    for (let i = 0; i < n; i++) {
+      setTimeout(() => {
+        const p = pickRandom();
+        if (!p) return;
+        pushMsg('them', p.t === 'text' ? finishText(p.v) : p.v);
+      }, d);
+      d += randomDelay();
+    }
+    setTimeout(() => setTyping(false), d);
+  }
+}
+
+function queueReply(){
+  if (pendingCount > 0) return;
+  pendingCount++;
+  setTyping(true);
+  setTimeout(() => { pendingCount--; doReply(); }, randomDelay());
+}
+
+/* ================= 发送 ================= */
+function sendMessage(){
+  const input = $('#input');
+  const v = input.value.trim();
+  if (!v) { input.focus(); return; }
+  pushMsg('me', v, { quote: pendingQuote });
+  clearQuote();
+  input.value = '';
+  input.focus();
+  queueReply();
+}
+
+function setQuote(text){
+  pendingQuote = text;
+  $('#quoteText').textContent = text;
+  $('#quoteBar').classList.add('on');
+}
+function clearQuote(){
+  pendingQuote = null;
+  $('#quoteBar').classList.remove('on');
+}
+
+/* ================= 右键菜单 ================= */
+function openCtx(i, x, y){
+  ctxIndex = i;
+  const m = state.messages[i];
+  if (!m) return;
+  const menu = $('#ctx');
+  menu.querySelector('[data-act=recall]').style.display = m.who === 'me' ? 'block' : 'none';
+  menu.classList.add('on');
+  const w = 130, h = 128;
+  menu.style.left = Math.min(x, innerWidth - w - 12) + 'px';
+  menu.style.top  = Math.min(y, innerHeight - h - 12) + 'px';
+}
+function closeCtx(){ ctxIndex = null; $('#ctx').classList.remove('on'); }
+
+function doAct(act){
+  const i = ctxIndex;
+  if (i === null) return;
+  const m = state.messages[i];
+  closeCtx();
+  if (!m) return;
+
+  if (act === 'quote') {
+    setQuote(m.text.startsWith('data:image') ? '[图片]' : m.text);
+    $('#input').focus();
+  } else if (act === 'recall') {
+    if (m.who !== 'me') return;
+    if (confirm('撤回这条消息？')) {
+      state.messages.splice(i, 1);
+      save(); renderStream();
+    }
+  } else if (act === 'delete') {
+    if (confirm('删除这条消息？')) {
+      state.messages.splice(i, 1);
+      save(); renderStream();
+    }
+  }
+}
+
+/* ================= 图片处理 ================= */
+function fileToData(file, cb){
+  if (!file.type.startsWith('image/')) return;
+  if (file.size > 2.5 * 1024 * 1024) { alert('图片太大了（>2.5MB），换一张吧'); return; }
+  const r = new FileReader();
+  r.onload = e => cb(e.target.result);
+  r.readAsDataURL(file);
+}
+
+/* ================= 图库 ================= */
+function toggleGallery(){ $('#gallery').classList.toggle('on'); renderGallery(); }
+
+function renderGallery(){
+  const g = $('#galleryGrid');
+  if (!state.gallery.length) { g.innerHTML = '<div class="hint" style="padding:8px 0">还没有图片，点上方上传</div>'; return; }
+  g.innerHTML = state.gallery.map(p => `
+    <div class="thumb">
+      <img src="${p.data}" data-send="${p.id}" alt="">
+      <button class="thumb-del" data-del="${p.id}">✕</button>
+    </div>`).join('');
+}
+
+/* ================= 设置面板 ================= */
+const TITLES = {
+  cards:'字卡', status:'状态', sticker:'表情包', prefs:'偏好',
+  letters:'信件', look:'外观', calendar:'日历', moments:'动态'
+};
+
+function openSheet(){
+  $('#sheetModal').classList.add('on');
+  showMenu();
+}
+function showMenu(){
+  $$('.page').forEach(p => p.classList.remove('on'));
+  $('#menuGrid').style.display = 'grid';
+  $('#sheetTitle').textContent = '设置';
+  $('#backBtn').style.visibility = 'hidden';
+}
+function showPage(id){
+  $('#menuGrid').style.display = 'none';
+  $$('.page').forEach(p => p.classList.remove('on'));
+  const page = $('#page-' + id);
+  if (page) page.classList.add('on');
+  $('#sheetTitle').textContent = TITLES[id] || '';
+  $('#backBtn').style.visibility = 'visible';
+  const fn = RENDERERS[id];
+  if (fn) fn();
+}
+
+/* ---------- 字卡 ---------- */
+function renderCards(){
+  if (!state.folders.includes(curFolder)) curFolder = state.folders[0];
+
+  const sel = $('#cardFolder');
+  sel.innerHTML = state.folders.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
+  sel.value = curFolder;
+
+  $('#folderChips').innerHTML = state.folders.map(f => {
+    const n = state.cards.filter(c => c.folder === f).length;
+    return `<button class="chip ${f === curFolder ? 'on' : ''}" data-f="${esc(f)}">${esc(f)}<b>${n}</b></button>`;
+  }).join('');
+
+  const kw = ($('#cardSearch').value || '').trim();
+  const list = state.cards.filter(c => c.folder === curFolder && (!kw || c.text.includes(kw)));
+
+  $('#cardList').innerHTML = list.length
+    ? list.map(c => `<div class="row"><span class="txt">${esc(c.text)}</span><button class="btn danger sm" data-del="${c.id}">✕</button></div>`).join('')
+    : '<div class="hint" style="padding:10px 0">这个文件夹还没有字卡</div>';
+}
+
+/* ---------- 导入字卡文件 ---------- */
+function importCardData(data){
+  let incoming = [];
+  let inFolders = [];
+
+  if (Array.isArray(data)) {
+    data.forEach(item => {
+      if (typeof item === 'string') {
+        if (item.trim()) incoming.push({ text: item.trim(), folder: '默认' });
+      } else if (item && typeof item.text === 'string') {
+        incoming.push({ text: item.text.trim(), folder: (item.folder || '默认').toString().trim() || '默认' });
+      }
+    });
+  } else if (data && typeof data === 'object') {
+    if (Array.isArray(data.folders)) {
+      inFolders = data.folders.filter(f => typeof f === 'string' && f.trim()).map(f => f.trim());
+    }
+    const arr = Array.isArray(data.phrases) ? data.phrases
+              : Array.isArray(data.list) ? data.list
+              : Array.isArray(data.cards) ? data.cards
+              : [];
+    arr.forEach(item => {
+      if (typeof item === 'string') {
+        if (item.trim()) incoming.push({ text: item.trim(), folder: '默认' });
+      } else if (item && typeof item.text === 'string') {
+        incoming.push({ text: item.text.trim(), folder: (item.folder || '默认').toString().trim() || '默认' });
+      }
+    });
+  }
+
+  incoming = incoming.filter(x => x.text);
+  if (!incoming.length) { alert('没有找到可导入的字卡'); return; }
+
+  inFolders.forEach(f => { if (!state.folders.includes(f)) state.folders.push(f); });
+  incoming.forEach(x => { if (!state.folders.includes(x.folder)) state.folders.push(x.folder); });
+
+  const seen = new Set(state.cards.map(c => c.folder + '\u0000' + c.text));
+  let added = 0, skipped = 0;
+  incoming.forEach(x => {
+    const key = x.folder + '\u0000' + x.text;
+    if (seen.has(key)) { skipped++; return; }
+    seen.add(key);
+    state.cards.push({ id: uid(), text: x.text, folder: x.folder });
+    added++;
+  });
+
+  save();
+  renderCards();
+
+  const folderInfo = inFolders.length ? `，包含文件夹：${inFolders.join('、')}` : '';
+  alert(`导入完成：新增 ${added} 条字卡${skipped ? '，跳过重复 ' + skipped + ' 条' : ''}${folderInfo}`);
+}
+
+/* ---------- 状态 ---------- */
+function renderStatus(){
+  const build = (arr, key) => arr.length
+    ? arr.map((s, i) => `<div class="row"><span class="txt">${esc(s)}</span><button class="btn danger sm" data-k="${key}" data-i="${i}">✕</button></div>`).join('')
+    : '<div class="hint" style="padding:6px 0">暂无</div>';
+  $('#topStatusList').innerHTML  = build(state.topStatus, 'top');
+  $('#leftStatusList').innerHTML = build(state.leftStatus, 'left');
+}
+
+/* ---------- 表情包 ---------- */
+function renderSticker(){
+  const g = $('#packGrid');
+  if (!state.pack.length) { g.innerHTML = '<div class="hint" style="padding:10px 0">还没有表情包</div>'; return; }
+  g.innerHTML = state.pack.map(p => `
+    <div class="thumb">
+      <img src="${p.data}" alt="">
+      <button class="thumb-del" data-pdel="${p.id}">✕</button>
+    </div>`).join('');
+}
+
+/* ---------- 偏好 ---------- */
+function renderPrefs(){
+  $('#minDelay').value = state.prefs.minDelay;
+  $('#maxDelay').value = state.prefs.maxDelay;
+  $('#replyMode').value = state.prefs.mode;
+  $('#autoActive').checked = state.prefs.autoActive;
+  $('#activeMin').value = state.prefs.activeMin;
+  $('#activeMax').value = state.prefs.activeMax;
+  $('#activeWrap').style.display = state.prefs.autoActive ? 'flex' : 'none';
+  $('#bgMsg').checked = state.prefs.bgMsg;
+}
+
+/* ---------- 信件 ---------- */
+function renderLetters(){
+  const sent = state.letters.filter(l => l.dir === 'sent');
+  const recv = state.letters.filter(l => l.dir === 'recv');
+  $('#sentCount').textContent = sent.length;
+  $('#recvCount').textContent = recv.length;
+
+  const row = l => `<div class="row" data-read="${l.id}">
+      <span class="txt">${esc(l.text.slice(0, 34))}${l.text.length > 34 ? '…' : ''}</span>
+      <span class="dim">${l.ts}</span>
+    </div>`;
+
+  $('#sentList').innerHTML = sent.length ? sent.slice().reverse().map(row).join('') : '<div class="hint" style="padding:6px 0">还没有寄出信件</div>';
+  $('#recvList').innerHTML = recv.length ? recv.slice().reverse().map(row).join('') : '<div class="hint" style="padding:6px 0">还没有收到信件</div>';
+}
+
+/* ---------- 外观 ---------- */
+function renderLook(){
+  $('#radius').value = state.prefs.radius;
+  $('#radiusVal').textContent = state.prefs.radius + 'px';
+  $('#weight').value = String(state.prefs.weight);
+  $('#avatarInput').value = state.avatar;
+}
+
+function applyLook(){
+  const root = document.documentElement.style;
+  root.setProperty('--radius', state.prefs.radius + 'px');
+  root.setProperty('--msg-weight', state.prefs.weight);
+  const app = $('#app');
+  if (state.prefs.bg) {
+    app.style.backgroundImage = `linear-gradient(rgba(255,255,255,.86), rgba(255,255,255,.86)), url(${state.prefs.bg})`;
+  } else {
+    app.style.backgroundImage = '';
+  }
+}
+
+/* ---------- 日历 ---------- */
+function renderCalendar(){
+  $('#calTitle').textContent = `${calY}年${calM + 1}月`;
+  $('#calWeek').innerHTML = ['日','一','二','三','四','五','六'].map(d => `<div class="cal-w">${d}</div>`).join('');
+
+  const first = new Date(calY, calM, 1).getDay();
+  const days  = new Date(calY, calM + 1, 0).getDate();
+
+  let html = '';
+  for (let i = 0; i < first; i++) html += '<div></div>';
+  for (let d = 1; d <= days; d++) {
+    const key = `${calY}-${String(calM + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const has = state.calendar[key] && state.calendar[key].length;
+    html += `<button class="cal-d ${has ? 'has' : ''} ${calSel === key ? 'sel' : ''}" data-d="${key}">${d}</button>`;
+  }
+  $('#calGrid').innerHTML = html;
+  renderCalDetail();
+}
+
+function renderCalDetail(){
+  const box = $('#calDetail');
+  if (!calSel) { box.innerHTML = '<div class="hint" style="padding:8px 0">点一个日期看看</div>'; return; }
+  const list = state.calendar[calSel] || [];
+  box.innerHTML = `
+    <div class="field"><label>${calSel} 的记录</label></div>
+    <div class="list">${list.length
+      ? list.map((e, i) => `<div class="row"><span class="txt">${esc(e)}</span><button class="btn danger sm" data-cdel="${i}">✕</button></div>`).join('')
+      : '<div class="hint" style="padding:6px 0">今天还没有记录</div>'}</div>
+    <div class="row-actions">
+      <input type="text" id="calInput" placeholder="写点什么…" style="flex:1">
+      <button class="btn" id="calAdd">添加</button>
+      <button class="btn ghost" id="calRandom">🎲 随机字卡</button>
+    </div>`;
+}
+
+/* ---------- 动态 ---------- */
+function renderMoments(){
+  const el = $('#momentList');
+  if (!state.moments.length) { el.innerHTML = '<div class="hint">还没有动态</div>'; return; }
+  el.innerHTML = state.moments.slice().reverse().map(m => `
+    <div class="moment">
+      ${m.text ? `<div class="moment-txt">${esc(m.text)}</div>` : ''}
+      ${m.imgs && m.imgs.length ? `<div class="grid-imgs">${m.imgs.map(s => `<img src="${s}" data-zoom="${esc(s)}" alt="">`).join('')}</div>` : ''}
+      <div class="moment-meta">
+        <span>${m.ts}</span>
+        <button class="btn ghost sm" data-like="${m.id}">♡ ${m.likes || 0}</button>
+        <button class="btn ghost sm" data-cmt="${m.id}">评论</button>
+        <button class="btn danger sm" data-mdel="${m.id}">删除</button>
+      </div>
+      ${(m.comments || []).map(c => `<div class="cmt">${esc(c)}</div>`).join('')}
+    </div>`).join('');
+}
+
+const RENDERERS = {
+  cards: renderCards, status: renderStatus, sticker: renderSticker,
+  prefs: renderPrefs, letters: renderLetters, look: renderLook,
+  calendar: renderCalendar, moments: renderMoments
+};
+
+/* ================= 主动 / 状态 ================= */
+function scheduleActive(){
+  clearTimeout(activeTimer);
+  if (!state.prefs.autoActive) return;
+
+  const a = Math.max(10, Number(state.prefs.activeMin) || 60);
+  const b = Math.max(a, Number(state.prefs.activeMax) || a);
+  const wait = (a + Math.random() * (b - a)) * 1000;
+
+  activeTimer = setTimeout(() => {
+    if (!(document.hidden && !state.prefs.bgMsg) && pendingCount === 0) {
+      setTyping(true);
+      doReply();
+    }
+    scheduleActive();
+  }, wait);
+}
+
+function setupAuto(){ scheduleActive(); }
+
+function rotateStatus(){
+  if (!state.topStatus.length) return;
+  state.status = state.topStatus[Math.floor(Math.random() * state.topStatus.length)];
+  $('#peerStatus').textContent = state.status;
+  save();
+}
+
+function pushIdleStatus(){
+  if (document.hidden) return;
+  if (!state.leftStatus.length) return;
+  const t = state.leftStatus[Math.floor(Math.random() * state.leftStatus.length)];
+  pushMsg('them', t, { sys: true });
+}
+
+/* ================= 事件绑定 ================= */
+function bindEvents(){
+  /* --- 顶栏 --- */
+  $('#nameBtn').onclick = () => {
+    const v = prompt('对方的名字', state.name);
+    if (v && v.trim()) { state.name = v.trim().slice(0, 16); save(); renderHeader(); }
+  };
+  $('#avatarBtn').onclick = () => {
+    const v = prompt('输入一个 emoji 作为头像', state.avatar);
+    if (v && v.trim()) { state.avatar = [...v.trim()].slice(0, 2).join(''); save(); renderHeader(); }
+  };
+  $('#settingsBtn').onclick = openSheet;
+
+  /* --- 发送 --- */
+  $('#sendBtn').onclick = sendMessage;
+  $('#input').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
+  $('#nudgeBtn').onclick = () => {
+    $('#nudgeBtn').style.transform = 'rotate(180deg)';
+    setTimeout(() => $('#nudgeBtn').style.transform = '', 300);
+    if (pendingCount > 0) return;
+    setTyping(true);
+    setTimeout(() => doReply(), 700);
+  };
+  $('#quoteCancel').onclick = clearQuote;
+
+  /* --- 消息双击 --- */
+  $('#stream').addEventListener('dblclick', e => {
+    const node = e.target.closest('.msg');
+    if (!node || node.classList.contains('sys') || node.classList.contains('typing-msg')) return;
+    openCtx(Number(node.dataset.i), e.clientX, e.clientY);
+  });
+  $('#ctx').addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]');
+    if (b) doAct(b.dataset.act);
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#ctx')) closeCtx();
+    if (!e.target.closest('#gallery') && !e.target.closest('#galleryBtn')) {
+      $('#gallery').classList.remove('on');
+    }
+  });
+
+  /* --- 图库 --- */
+  $('#galleryBtn').onclick = e => { e.stopPropagation(); toggleGallery(); };
+  $('#galleryAdd').onclick = () => $('#galleryFile').click();
+  $('#galleryFile').onchange = e => {
+    const files = [...e.target.files];
+    files.forEach(f => fileToData(f, d => {
+      state.gallery.push({ id: uid(), data: d });
+      save(); renderGallery();
+    }));
+    e.target.value = '';
+  };
+  $('#galleryClear').onclick = () => {
+    if (confirm('清空图片库？')) { state.gallery = []; save(); renderGallery(); }
+  };
+  $('#galleryGrid').addEventListener('click', e => {
+    const del = e.target.closest('[data-del]');
+    if (del) {
+      state.gallery = state.gallery.filter(p => p.id !== del.dataset.del);
+      save(); renderGallery(); return;
+    }
+    const img = e.target.closest('[data-send]');
+    if (img) {
+      const p = state.gallery.find(x => x.id === img.dataset.send);
+      if (p) {
+        pushMsg('me', p.data, { quote: pendingQuote });
+        clearQuote();
+        $('#gallery').classList.remove('on');
+      }
+    }
+  });
+
+  /* --- 弹层开关 --- */
+  $('#closeSheet').onclick = () => $('#sheetModal').classList.remove('on');
+  $('#backBtn').onclick = showMenu;
+  $('#sheetModal').addEventListener('click', e => {
+    if (e.target === $('#sheetModal')) $('#sheetModal').classList.remove('on');
+  });
+  $('#menuGrid').addEventListener('click', e => {
+    const b = e.target.closest('.menu-item');
+    if (b) showPage(b.dataset.page);
+  });
+
+  /* --- 字卡 --- */
+  $('#addCards').onclick = () => {
+    const raw = $('#cardInput').value;
+    const folder = $('#cardFolder').value;
+    const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    if (!lines.length) return;
+    lines.forEach(t => state.cards.push({ id: uid(), text: t, folder }));
+    $('#cardInput').value = '';
+    save(); renderCards();
+  };
+  $('#newFolder').onclick = () => {
+    const n = (prompt('新文件夹名称') || '').trim();
+    if (!n) return;
+    if (state.folders.includes(n)) { alert('已存在同名文件夹'); return; }
+    state.folders.push(n);
+    curFolder = n;
+    save(); renderCards();
+  };
+  $('#delFolder').onclick = () => {
+    if (curFolder === '默认') { alert('默认文件夹不能删除'); return; }
+    const onlyFolder = confirm(`删除「${curFolder}」？\n\n确定 = 只删文件夹，字卡移到「默认」\n取消 = 连字卡一起删掉`);
+    if (onlyFolder) {
+      state.cards.forEach(c => { if (c.folder === curFolder) c.folder = '默认'; });
+    } else {
+      state.cards = state.cards.filter(c => c.folder !== curFolder);
+    }
+    state.folders = state.folders.filter(f => f !== curFolder);
+    curFolder = '默认';
+    save(); renderCards();
+  };
+  $('#shuffleCards').onclick = () => {
+    for (let i = state.cards.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [state.cards[i], state.cards[j]] = [state.cards[j], state.cards[i]];
+    }
+    save(); renderCards();
+  };
+  $('#cardSearch').oninput = renderCards;
+  $('#cardFolder').onchange = e => { curFolder = e.target.value; renderCards(); };
+  $('#folderChips').addEventListener('click', e => {
+    const b = e.target.closest('.chip');
+    if (!b) return;
+    curFolder = b.dataset.f;
+    renderCards();
+  });
+  $('#cardList').addEventListener('click', e => {
+    const b = e.target.closest('[data-del]');
+    if (!b) return;
+    state.cards = state.cards.filter(c => c.id !== b.dataset.del);
+    save(); renderCards();
+  });
+  $('#exportAll').onclick = () => exportCards(null);
+  $('#exportFolder').onclick = () => exportCards(curFolder);
+
+  /* --- 导入字卡文件 --- */
+  $('#importCards').onclick = () => $('#importFile').click();
+  $('#importFile').onchange = e => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        importCardData(data);
+      } catch (err) {
+        alert('文件解析失败，请确认是有效的字卡 JSON 文件。');
+      }
+    };
+    reader.readAsText(f);
+  };
+
+  /* --- 状态 --- */
+  $('#addTopStatus').onclick = () => {
+    const raw = $('#topStatusInput').value;
+    raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean).forEach(s => state.topStatus.push(s));
+    $('#topStatusInput').value = '';
+    save(); renderStatus();
+  };
+  $('#addLeftStatus').onclick = () => {
+    const raw = $('#leftStatusInput').value;
+    raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean).forEach(s => state.leftStatus.push(s));
+    $('#leftStatusInput').value = '';
+    save(); renderStatus();
+  };
+  $('#page-status').addEventListener('click', e => {
+    const b = e.target.closest('[data-k]');
+    if (!b) return;
+    const arr = b.dataset.k === 'top' ? state.topStatus : state.leftStatus;
+    arr.splice(Number(b.dataset.i), 1);
+    save(); renderStatus();
+  });
+
+  /* --- 表情包 --- */
+  $('#addPack').onclick = () => $('#packFile').click();
+  $('#packFile').onchange = e => {
+    [...e.target.files].forEach(f => fileToData(f, d => {
+      state.pack.push({ id: uid(), data: d });
+      save(); renderSticker();
+    }));
+    e.target.value = '';
+  };
+  $('#clearPack').onclick = () => {
+    if (confirm('清空所有表情包？')) { state.pack = []; save(); renderSticker(); }
+  };
+  $('#packGrid').addEventListener('click', e => {
+    const b = e.target.closest('[data-pdel]');
+    if (!b) return;
+    state.pack = state.pack.filter(p => p.id !== b.dataset.pdel);
+    save(); renderSticker();
+  });
+
+  /* --- 偏好 --- */
+  $('#minDelay').onchange = e => {
+    state.prefs.minDelay = Math.max(1, Number(e.target.value) || 1);
+    if (state.prefs.minDelay > state.prefs.maxDelay) state.prefs.maxDelay = state.prefs.minDelay;
+    save(); renderPrefs();
+  };
+  $('#maxDelay').onchange = e => {
+    state.prefs.maxDelay = Math.max(state.prefs.minDelay, Number(e.target.value) || 1);
+    save(); renderPrefs();
+  };
+  $('#replyMode').onchange = e => { state.prefs.mode = e.target.value; save(); };
+  $('#autoActive').onchange = e => {
+    state.prefs.autoActive = e.target.checked;
+    save(); setupAuto(); renderPrefs();
+  };
+  $('#activeMin').onchange = e => {
+    state.prefs.activeMin = Math.max(10, Number(e.target.value) || 60);
+    if (state.prefs.activeMin > state.prefs.activeMax) state.prefs.activeMax = state.prefs.activeMin;
+    save(); setupAuto(); renderPrefs();
+  };
+  $('#activeMax').onchange = e => {
+    state.prefs.activeMax = Math.max(state.prefs.activeMin, Number(e.target.value) || state.prefs.activeMin);
+    save(); setupAuto(); renderPrefs();
+  };
+  $('#bgMsg').onchange = e => { state.prefs.bgMsg = e.target.checked; save(); };
+  $('#clearMsgs').onclick = () => {
+    if (!confirm('清除全部聊天记录？')) return;
+    state.messages = [];
+    save(); renderStream();
+  };
+  $('#clearAll').onclick = () => {
+    if (!confirm('⚠️ 清空所有本地数据，不可恢复！')) return;
+    localStorage.clear();
+    location.reload();
+  };
+
+  /* --- 信件 --- */
+  $('#writeLetter').onclick = () => openLetter('write');
+  $('#letterClose').onclick = () => $('#letterModal').classList.remove('on');
+  $('#letterSend').onclick = () => {
+    const t = $('#letterBody').value.trim();
+    if (!t) { alert('信件内容不能为空'); return; }
+    state.letters.push({ id: uid(), dir: 'sent', text: t, ts: nowTime() });
+    save();
+    $('#letterModal').classList.remove('on');
+    pushMsg('me', '📜 信件：' + t.slice(0, 30) + (t.length > 30 ? '…' : ''));
+  };
+  $('#page-letters').addEventListener('click', e => {
+    const r = e.target.closest('[data-read]');
+    if (!r) return;
+    const l = state.letters.find(x => x.id === r.dataset.read);
+    if (!l) return;
+    openLetter('read', l);
+  });
+
+  /* --- 外观 --- */
+  $('#radius').oninput = e => {
+    state.prefs.radius = Number(e.target.value);
+    $('#radiusVal').textContent = state.prefs.radius + 'px';
+    applyLook(); save();
+  };
+  $('#weight').onchange = e => {
+    state.prefs.weight = Number(e.target.value);
+    applyLook(); save();
+  };
+  $('#upBg').onclick = () => $('#bgFile').click();
+  $('#bgFile').onchange = e => {
+    const f = e.target.files[0];
+    if (f) fileToData(f, d => { state.prefs.bg = d; applyLook(); save(); });
+    e.target.value = '';
+  };
+  $('#resetBg').onclick = () => { state.prefs.bg = ''; applyLook(); save(); };
+  $('#applyAvatar').onclick = () => {
+    const v = $('#avatarInput').value.trim();
+    if (!v) return;
+    state.avatar = [...v].slice(0, 2).join('');
+    save(); renderHeader();
+  };
+
+  /* --- 日历 --- */
+  $('#calPrev').onclick = () => {
+    calM--; if (calM < 0) { calM = 11; calY--; }
+    renderCalendar();
+  };
+  $('#calNext').onclick = () => {
+    calM++; if (calM > 11) { calM = 0; calY++; }
+    renderCalendar();
+  };
+  $('#calGrid').addEventListener('click', e => {
+    const b = e.target.closest('.cal-d');
+    if (!b) return;
+    calSel = b.dataset.d;
+    renderCalendar();
+  });
+  $('#calDetail').addEventListener('click', e => {
+    if (e.target.id === 'calAdd') {
+      const v = $('#calInput').value.trim();
+      if (!v || !calSel) return;
+      (state.calendar[calSel] = state.calendar[calSel] || []).push(v);
+      save(); renderCalendar();
+    }
+    if (e.target.id === 'calRandom') {
+      const p = pickRandom();
+      if (!p || p.t !== 'text') { alert('暂无可用的文字字卡'); return; }
+      if (!calSel) return;
+      (state.calendar[calSel] = state.calendar[calSel] || []).push('📌 ' + p.v);
+      save(); renderCalendar();
+    }
+    const d = e.target.closest('[data-cdel]');
+    if (d && calSel) {
+      state.calendar[calSel].splice(Number(d.dataset.cdel), 1);
+      if (!state.calendar[calSel].length) delete state.calendar[calSel];
+      save(); renderCalendar();
+    }
+  });
+
+  /* --- 动态 --- */
+  $('#newMoment').onclick = () => {
+    momentImgs = [];
+    $('#momentText').value = '';
+    $('#momentPreview').innerHTML = '';
+    $('#momentModal').classList.add('on');
+  };
+  $('#momentClose').onclick = () => $('#momentModal').classList.remove('on');
+  $('#momentPickImg').onclick = () => $('#momentFile').click();
+  $('#momentFile').onchange = e => {
+    [...e.target.files].forEach(f => fileToData(f, d => {
+      momentImgs.push(d);
+      $('#momentPreview').innerHTML = momentImgs.map((s, i) =>
+        `<div class="thumb"><img src="${s}"><button class="thumb-del" data-mi="${i}">✕</button></div>`).join('');
+    }));
+    e.target.value = '';
+  };
+  $('#momentPreview').addEventListener('click', e => {
+    const b = e.target.closest('[data-mi]');
+    if (!b) return;
+    momentImgs.splice(Number(b.dataset.mi), 1);
+    $('#momentPreview').innerHTML = momentImgs.map((s, i) =>
+      `<div class="thumb"><img src="${s}"><button class="thumb-del" data-mi="${i}">✕</button></div>`).join('');
+  });
+  $('#momentPost').onclick = () => {
+    const text = $('#momentText').value.trim();
+    if (!text && !momentImgs.length) { alert('写点什么或加张图吧'); return; }
+    state.moments.push({
+      id: uid(), text, imgs: [...momentImgs],
+      ts: new Date().toLocaleString('zh-CN', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' }),
+      likes: 0, comments: []
+    });
+    save();
+    $('#momentModal').classList.remove('on');
+    renderMoments();
+  };
+  $('#momentList').addEventListener('click', e => {
+    const like = e.target.closest('[data-like]');
+    if (like) {
+      const m = state.moments.find(x => x.id === like.dataset.like);
+      if (m) { m.likes = (m.likes || 0) + 1; save(); renderMoments(); }
+      return;
+    }
+    const cmt = e.target.closest('[data-cmt]');
+    if (cmt) {
+      const m = state.moments.find(x => x.id === cmt.dataset.cmt);
+      if (!m) return;
+      const v = prompt('评论内容');
+      if (v && v.trim()) { (m.comments = m.comments || []).push(v.trim()); save(); renderMoments(); }
+      return;
+    }
+    const del = e.target.closest('[data-mdel]');
+    if (del) {
+      if (confirm('删除这条动态？')) {
+        state.moments = state.moments.filter(x => x.id !== del.dataset.mdel);
+        save(); renderMoments();
+      }
+    }
+  });
+}
+
+/* ================= 信件弹窗 ================= */
+function openLetter(mode, letter){
+  $('#letterModal').classList.add('on');
+  if (mode === 'write') {
+    $('#letterTitle').textContent = '写一封信';
+    $('#letterBody').style.display = 'block';
+    $('#letterBody').value = '';
+    $('#letterReadView').style.display = 'none';
+    $('#letterActions').style.display = 'flex';
+  } else {
+    $('#letterTitle').textContent = letter.dir === 'sent' ? '寄出的信' : '收到的信';
+    $('#letterBody').style.display = 'none';
+    $('#letterReadView').style.display = 'block';
+    $('#letterReadView').textContent = letter.text + '\n\n—— ' + letter.ts;
+    $('#letterActions').style.display = 'none';
+  }
+}
+
+/* ================= 导出 ================= */
+function exportCards(folder){
+  const data = folder ? state.cards.filter(c => c.folder === folder) : state.cards;
+  const obj = { folders: state.folders, phrases: data.map(c => ({ text: c.text, folder: c.folder })) };
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = folder ? `字卡_${folder}.json` : '字卡_全部.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+/* ================= 启动 ================= */
+function init(){
+  load();
+  applyLook();
+  renderHeader();
+  renderStream();
+  bindEvents();
+  setupAuto();
+
+  setInterval(rotateStatus, 3 * 60 * 1000);
+  setInterval(pushIdleStatus, 12 * 60 * 1000);
+
+  if ('Notification' in window && Notification.permission === 'default') {
+    setTimeout(() => Notification.requestPermission(), 3000);
+  }
+}
+
+init();
+</script>
+</body>
+</html>
